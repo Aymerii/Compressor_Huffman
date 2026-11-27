@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 
 typedef struct Noeud {
     unsigned char caractere;
@@ -77,24 +78,53 @@ void afficher_frequences(unsigned long freq[256]){
     }
 }
 
+void indice_deux_min(int* i1, int* i2, Node* noeuds[]){
+    unsigned long min1 = ULONG_MAX;
+    unsigned long min2 = ULONG_MAX;
+    *i1 = -1;
+    *i2 = -1;
+
+    for(int i = 0;i < 256; i++){
+        if(noeuds[i] != 0){
+            if(noeuds[i]->frequence < min1){
+                min1 = noeuds[i]-> frequence;
+                *i1 = i;
+            }
+        }
+    }
+    for(int i = 0; i < 256; i++){
+        if(noeuds[i] != 0){
+            if(noeuds[i]->frequence < min2 && i != *i1){
+                    min2 = noeuds[i]->frequence;
+                    *i2 = i;
+            }
+        }
+    }
+}
+
 int main(void){
-    Node* A = creer_noeud('A',5);
-    Node* B = creer_noeud('B',2);
-    Node* C = creer_noeud('C',1);
-
-    Node* p_BC = creer_parent(B,C);
-    Node* p_ABC = creer_parent(A,p_BC);
-    afficher_arbre(p_ABC,0);
-    liberer_arbre(p_ABC);
-    printf("\n\n\n");
-
     printf("Travail sur fichier réel\nOn compte l'occurence des lettres:\n");
     unsigned long freq[256] = {0};   // 256 cases, toutes à 0
     char fichier[] = "test.txt";
+
     compter_frequences(fichier,freq);
     afficher_frequences(freq);
 
-    
-    
+    //Une feuille par octet present dans le fichier (tous les noeuds sont des feuilles initialement!)
+    //noeuds[] contient l'adresse de chaque feuille
+    int n = 0;
+    Node* noeuds[256] = {0};
+    for(int i = 0;i < 256; i++){
+        if (freq[i] != 0){
+            noeuds[n] = creer_noeud(i,freq[i]);
+            n++;
+        }
+    }
+
+    //On recherche dans noeuds[] l'indice des 2 plus petits freq
+    int indice_min1;
+    int indice_min2;
+    indice_deux_min(&indice_min1, &indice_min2, noeuds);
+
     return 0;
 }
