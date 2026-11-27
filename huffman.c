@@ -25,8 +25,7 @@ Node* creer_noeud(unsigned char c, unsigned long freq){
 }
 
 Node* creer_parent(Node* g, Node* d){
-
-    Node* parent = creer_noeud(0,g->frequence + d->frequence);
+    Node* parent = creer_noeud(42,g->frequence + d->frequence); //42 = * visuel sur terminal via afficher arbre comprendre que c'est un noeud parent
     parent->gauche = g;
     parent->droite = d;
 
@@ -41,15 +40,13 @@ void liberer_arbre(Node* n){
 }
 
 void afficher_arbre(Node *n, int profondeur){
-
     if(n == NULL) return;
-
     for(int i = 0;i < profondeur;i++){
             printf("    ");
     }
     if(n -> gauche == NULL && n -> droite == NULL){
         printf("%c(%lu)\n",n->caractere,n->frequence);
-        }
+    }
     else{
         printf("*(%lu)\n",n->frequence);
     }
@@ -68,7 +65,7 @@ void compter_frequences(const char *nom_fichier, unsigned long freq[256]){
         freq[octet]++;
     }
     fclose(f);                          
-    }
+}
 
 void afficher_frequences(unsigned long freq[256]){
     for(int i= 0; i < 256; i++){
@@ -102,14 +99,7 @@ void indice_deux_min(int* i1, int* i2, Node* noeuds[]){
     }
 }
 
-int main(void){
-    printf("Travail sur fichier réel\nOn compte l'occurence des lettres:\n");
-    unsigned long freq[256] = {0};   // 256 cases, toutes à 0
-    char fichier[] = "test.txt";
-
-    compter_frequences(fichier,freq);
-    afficher_frequences(freq);
-
+Node* construire_arbre(unsigned long freq[]){
     //Une feuille par octet present dans le fichier (tous les noeuds sont des feuilles initialement!)
     //noeuds[] contient l'adresse de chaque feuille
     int n = 0;
@@ -124,7 +114,34 @@ int main(void){
     //On recherche dans noeuds[] l'indice des 2 plus petits freq
     int indice_min1;
     int indice_min2;
-    indice_deux_min(&indice_min1, &indice_min2, noeuds);
 
+    while(n > 1){
+        indice_deux_min(&indice_min1, &indice_min2, noeuds);
+        //cree le noeud parent à partir des indice min 1 et min 2
+        Node* nouveau_parent = creer_parent(noeuds[indice_min1], noeuds[indice_min2]);
+        noeuds[indice_min1] = nouveau_parent; //on utilise l'indice 1 pour ranger notre nouveau noeud dans le tableau
+
+        noeuds[indice_min2] = noeuds[n-1]; //pour rappel n garde l'indice de la derniere case +1 du tableau
+        noeuds[n-1] = NULL;
+        n -= 1;
+    }
+    return noeuds[0];
+}
+
+int main(void){
+    printf("Travail sur fichier réel\nOn compte l'occurence des lettres:\n");
+    unsigned long freq[256] = {0};   // 256 cases, toutes à 0
+    char fichier[] = "test.txt";
+
+    compter_frequences(fichier,freq);
+    afficher_frequences(freq);
+    printf("\n");
+
+    Node *racine = construire_arbre(freq);
+
+    afficher_arbre(racine, 0);
+    liberer_arbre(racine);
     return 0;
 }
+
+
