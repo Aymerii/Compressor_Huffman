@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <string.h>
 
 typedef struct Noeud {
     unsigned char caractere;
@@ -100,8 +101,6 @@ void indice_deux_min(int* i1, int* i2, Node* noeuds[]){
 }
 
 Node* construire_arbre(unsigned long freq[]){
-    //Une feuille par octet present dans le fichier (tous les noeuds sont des feuilles initialement!)
-    //noeuds[] contient l'adresse de chaque feuille
     int n = 0;
     Node* noeuds[256] = {0};
     for(int i = 0;i < 256; i++){
@@ -111,26 +110,39 @@ Node* construire_arbre(unsigned long freq[]){
         }
     }
 
-    //On recherche dans noeuds[] l'indice des 2 plus petits freq
     int indice_min1;
     int indice_min2;
 
     while(n > 1){
         indice_deux_min(&indice_min1, &indice_min2, noeuds);
-        //cree le noeud parent à partir des indice min 1 et min 2
         Node* nouveau_parent = creer_parent(noeuds[indice_min1], noeuds[indice_min2]);
-        noeuds[indice_min1] = nouveau_parent; //on utilise l'indice 1 pour ranger notre nouveau noeud dans le tableau
+        noeuds[indice_min1] = nouveau_parent;
 
-        noeuds[indice_min2] = noeuds[n-1]; //pour rappel n garde l'indice de la derniere case +1 du tableau
+        noeuds[indice_min2] = noeuds[n-1]; 
         noeuds[n-1] = NULL;
         n -= 1;
     }
     return noeuds[0];
 }
 
+void generer_codes(Node* n, char chemin[], int profondeur, char codes[256][256]){
+    if(n == NULL)return;
+
+    if(n -> gauche == NULL && n -> droite == NULL){
+        chemin[profondeur]= '\0';
+        strcpy(codes[n->caractere], chemin);
+        return;
+    }
+    chemin[profondeur] ='0';
+    generer_codes(n->gauche, chemin, profondeur +1, codes);
+
+    chemin[profondeur] = '1';
+    generer_codes(n->droite, chemin, profondeur +1, codes);
+}
+
 int main(void){
     printf("Travail sur fichier réel\nOn compte l'occurence des lettres:\n");
-    unsigned long freq[256] = {0};   // 256 cases, toutes à 0
+    unsigned long freq[256] = {0};
     char fichier[] = "test.txt";
 
     compter_frequences(fichier,freq);
@@ -140,8 +152,16 @@ int main(void){
     Node *racine = construire_arbre(freq);
 
     afficher_arbre(racine, 0);
+
+    char codes[256][256] = {0};
+    char chemin[256];
+    generer_codes(racine,chemin,0,codes);
+    printf("\nCodes :\n");
+    for(int i=0; i < 256;i++){
+        if(codes[i][0] != '\0'){
+            printf("octet %d (%c): %s\n",i, i,codes[i]);
+        }
+    }
     liberer_arbre(racine);
     return 0;
 }
-
-
