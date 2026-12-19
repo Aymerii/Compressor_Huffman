@@ -140,6 +140,42 @@ void generer_codes(Node* n, char chemin[], int profondeur, char codes[256][256])
     generer_codes(n->droite, chemin, profondeur +1, codes);
 }
 
+void ecrire_bit(char bit, unsigned char* octet, int* nb_bits, FILE* sortie){
+    *octet = *octet << 1;
+    if(bit == '1'){
+        *octet = *octet | 1;
+    }
+    (*nb_bits)++;
+    if(*nb_bits == 8){
+        fputc(*octet,sortie);
+        *octet = 0;
+        *nb_bits =0;
+    }
+}
+
+void compresser(const char* nom_entree, const char* nom_sortie, char codes[256][256]){
+    unsigned char octet_en_cours = 0;
+    int nb_bits = 0;
+    FILE *entree = fopen(nom_entree, "rb");   // "r" = lecture, "b" = binaire
+    if (entree == NULL) {
+        printf("Impossible d'ouvrir le fichier\n");
+        exit(1);
+    }
+    FILE *sortie = fopen(nom_sortie, "wb");   // "w" = ecriture
+    if (sortie == NULL) {
+        printf("Impossible d'ouvrir le fichier\n");
+        exit(1);
+    }
+    int c;
+    while((c =fgetc(entree)) != EOF){
+        for(int j=0; codes[c][j] != '\0';j++){
+                    ecrire_bit(codes[c][j], &octet_en_cours, &nb_bits,sortie);
+                }
+    }
+    fclose(entree);
+    fclose(sortie);
+}
+
 int main(void){
     printf("Travail sur fichier réel\nOn compte l'occurence des lettres:\n");
     unsigned long freq[256] = {0};
